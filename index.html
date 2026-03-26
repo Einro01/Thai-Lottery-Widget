@@ -3,184 +3,281 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Thai Lottery Random Draw</title>
+  <title>Thai Lottery — Random Draw</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <style>
+    :root {
+      --navy:    #0a0f2e;
+      --navy2:   #111a45;
+      --navy3:   #1b2a6b;
+      --yellow:  #f5e642;
+      --white:   #f0eee6;
+      --red:     #e63030;
+      --border:  4px solid var(--yellow);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f5f0e8;
+      background: var(--navy);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 2rem;
+      font-family: 'Space Mono', monospace;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--navy3) 1px, transparent 1px),
+        linear-gradient(90deg, var(--navy3) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.35;
+      pointer-events: none;
     }
 
     .card {
-      background: #fffbe6;
-      border-radius: 16px;
-      border: 2px solid #b8860b;
-      max-width: 580px;
+      background: var(--navy2);
+      border: var(--border);
+      max-width: 600px;
       width: 100%;
-      overflow: hidden;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      position: relative;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: var(--border);
+      transform: translate(8px, 8px);
+      z-index: -1;
+      border-color: var(--navy3);
     }
 
     .top-band {
-      background: #1a3a6b;
-      padding: 14px 24px;
-      text-align: center;
-      color: #fffbe6;
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: 0.5px;
+      background: var(--yellow);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .red-stripe {
-      background: #c0392b;
-      height: 7px;
+    .top-band span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      color: var(--navy);
+      letter-spacing: 2px;
     }
 
-    .body {
-      padding: 2rem 2rem 1.5rem;
-    }
-
-    .draw-date {
-      text-align: center;
-      font-size: 12px;
-      color: #7a6000;
-      margin-bottom: 1.5rem;
+    .top-band .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      background: var(--navy);
+      color: var(--yellow);
+      padding: 3px 8px;
+      font-weight: 700;
       letter-spacing: 1px;
+    }
+
+    .red-bar { height: 6px; background: var(--red); }
+
+    .body { padding: 2rem; }
+
+    .draw-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid var(--navy3);
+      padding-bottom: 1rem;
+    }
+
+    .draw-meta .label {
+      font-size: 10px;
+      color: var(--yellow);
+      letter-spacing: 2px;
       text-transform: uppercase;
+    }
+
+    .draw-meta .val {
+      font-size: 12px;
+      color: var(--white);
+      margin-top: 4px;
     }
 
     .drum-wrap {
       display: flex;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 1.5rem;
+      gap: 8px;
+      margin-bottom: 2rem;
       flex-wrap: wrap;
     }
 
     .ball {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      background: #c0392b;
+      width: 74px;
+      height: 74px;
+      border: 3px solid var(--yellow);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
-      font-weight: 700;
-      color: #fff;
-      border: 3px solid #922b21;
-      transition: transform 0.15s;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      color: var(--yellow);
+      background: var(--navy);
+      position: relative;
+    }
+
+    .ball::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 3px solid var(--navy3);
+      transform: translate(4px, 4px);
+      z-index: -1;
     }
 
     .ball.spinning {
-      animation: spin 0.12s linear infinite;
-      background: #1a3a6b;
+      animation: flicker 0.08s linear infinite;
+      color: var(--white);
+      border-color: var(--white);
     }
 
-    @keyframes spin {
-      0%   { transform: rotateY(0deg); }
-      100% { transform: rotateY(360deg); }
+    @keyframes flicker {
+      0%   { opacity: 1; }
+      50%  { opacity: 0.5; }
+      100% { opacity: 1; }
     }
 
     .ball.landed {
-      background: #c0392b;
-      animation: pop 0.3s ease;
+      background: var(--yellow);
+      color: var(--navy);
+      animation: slam 0.15s ease;
     }
 
-    @keyframes pop {
-      0%   { transform: scale(1.4); }
+    @keyframes slam {
+      0%   { transform: scale(1.3); }
+      60%  { transform: scale(0.95); }
       100% { transform: scale(1); }
     }
 
     .divider {
       border: none;
-      border-top: 1px dashed #c0392b;
-      margin: 1rem 0;
+      border-top: 2px dashed var(--navy3);
+      margin: 0 0 1.5rem;
     }
 
     .sub-row {
       display: flex;
       justify-content: center;
-      gap: 40px;
-      margin-bottom: 1.5rem;
+      gap: 2rem;
+      margin-bottom: 2rem;
       flex-wrap: wrap;
     }
 
     .sub-group { text-align: center; }
 
     .sub-label {
-      font-size: 11px;
-      color: #7a6000;
-      margin-bottom: 6px;
+      font-size: 9px;
+      color: var(--yellow);
+      letter-spacing: 2px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      margin-bottom: 8px;
     }
 
-    .sub-balls { display: flex; gap: 8px; justify-content: center; }
+    .sub-balls { display: flex; gap: 6px; justify-content: center; }
 
     .sball {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: #1a3a6b;
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--navy3);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      font-weight: 600;
-      color: #fff;
-      border: 2px solid #0d2145;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      color: var(--white);
+      background: var(--navy);
     }
 
     .sball.spinning {
-      animation: spin 0.1s linear infinite;
-      background: #888;
+      animation: flicker 0.08s linear infinite;
+      border-color: var(--white);
     }
 
     .sball.landed {
-      background: #1a3a6b;
-      animation: pop 0.3s ease;
+      background: var(--navy3);
+      color: var(--yellow);
+      border-color: var(--yellow);
+      animation: slam 0.15s ease;
     }
 
     .btn {
       display: block;
-      margin: 0 auto 1rem;
-      padding: 12px 40px;
-      font-size: 15px;
-      font-weight: 600;
+      width: 100%;
+      padding: 16px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 4px;
       cursor: pointer;
-      border-radius: 8px;
-      border: none;
-      background: #1a3a6b;
-      color: #fff;
-      letter-spacing: 0.5px;
-      transition: background 0.15s, transform 0.1s;
+      border: 3px solid var(--yellow);
+      background: transparent;
+      color: var(--yellow);
+      margin-bottom: 1rem;
+      position: relative;
+      transition: background 0.1s, color 0.1s;
     }
 
-    .btn:hover { background: #122b52; }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { background: #888; cursor: not-allowed; }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 3px solid var(--navy3);
+      transform: translate(5px, 5px);
+      z-index: -1;
+    }
 
-    .bottom-band {
-      background: #c0392b;
-      padding: 10px;
-      text-align: center;
-      color: #fffbe6;
-      font-size: 11px;
-      letter-spacing: 0.5px;
+    .btn:hover { background: var(--yellow); color: var(--navy); }
+    .btn:active { transform: translate(2px, 2px); }
+    .btn:disabled {
+      border-color: var(--navy3);
+      color: var(--navy3);
+      cursor: not-allowed;
+      background: transparent;
     }
 
     .note {
+      font-size: 9px;
+      color: var(--navy3);
       text-align: center;
-      font-size: 11px;
-      color: #999;
-      margin-top: 0.25rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .bottom-band {
+      background: var(--red);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: var(--border);
+    }
+
+    .bottom-band span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      color: var(--white);
+      letter-spacing: 3px;
+    }
+
+    .ticker {
+      font-size: 10px;
+      color: var(--white);
+      font-family: 'Space Mono', monospace;
+      opacity: 0.7;
     }
   </style>
 </head>
@@ -188,14 +285,28 @@
 
 <div class="card">
   <div class="top-band">
-    🇹🇭 สลากกินแบ่งรัฐบาล — Thai Government Lottery (for entertainment only)
+    <span>🇹🇭 &nbsp;Thai Lottery — Random Draw</span>
+    <span class="tag">FOR FUN ONLY</span>
   </div>
-  <div class="red-stripe"></div>
+  <div class="red-bar"></div>
 
   <div class="body">
-    <div class="draw-date" id="draw-date">Draw date: 1 April 2026</div>
+    <div class="draw-meta">
+      <div>
+        <div class="label">Next draw</div>
+        <div class="val" id="next-draw">—</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="label">Draws in</div>
+        <div class="val" id="countdown">—</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="label">Method</div>
+        <div class="val">Math.random()</div>
+      </div>
+    </div>
 
-    <div class="drum-wrap" id="main-balls">
+    <div class="drum-wrap">
       <div class="ball" id="b0">?</div>
       <div class="ball" id="b1">?</div>
       <div class="ball" id="b2">?</div>
@@ -208,7 +319,7 @@
 
     <div class="sub-row">
       <div class="sub-group">
-        <div class="sub-label">Last 3 digits (front)</div>
+        <div class="sub-label">Last 3 digits — front</div>
         <div class="sub-balls">
           <div class="sball" id="s0">?</div>
           <div class="sball" id="s1">?</div>
@@ -216,7 +327,7 @@
         </div>
       </div>
       <div class="sub-group">
-        <div class="sub-label">Last 3 digits (back)</div>
+        <div class="sub-label">Last 3 digits — back</div>
         <div class="sub-balls">
           <div class="sball" id="s3">?</div>
           <div class="sball" id="s4">?</div>
@@ -225,12 +336,13 @@
       </div>
     </div>
 
-    <button class="btn" id="drawBtn" onclick="runDraw()">Draw now</button>
-    <div class="note">Uses Math.random() — simulates a lottery drum draw (for fun only)</div>
+    <button class="btn" id="drawBtn" onclick="runDraw()">— Draw Now —</button>
+    <div class="note">Simulated drum draw &nbsp;·&nbsp; no prediction possible &nbsp;·&nbsp; play responsibly</div>
   </div>
 
   <div class="bottom-band">
-    ★ ★ ★ &nbsp; purely fictional — play responsibly &nbsp; ★ ★ ★
+    <span>★ &nbsp; Purely Fictional &nbsp; ★</span>
+    <span class="ticker" id="clock"></span>
   </div>
 </div>
 
@@ -241,7 +353,9 @@
     el.classList.remove('landed');
     el.classList.add('spinning');
     el.textContent = '?';
+    const interval = setInterval(() => { el.textContent = rnd(); }, 80);
     setTimeout(() => {
+      clearInterval(interval);
       el.classList.remove('spinning');
       el.classList.add('landed');
       el.textContent = finalVal;
@@ -251,12 +365,12 @@
   function runDraw() {
     const btn = document.getElementById('drawBtn');
     btn.disabled = true;
-    btn.textContent = 'Drawing...';
+    btn.textContent = '— Drawing... —';
 
     const main = Array.from({ length: 6 }, rnd);
 
     for (let i = 0; i < 6; i++) {
-      animateBall(document.getElementById('b' + i), main[i], 400 + i * 220);
+      animateBall(document.getElementById('b' + i), main[i], 500 + i * 230);
     }
 
     const front = [main[3], main[4], main[5]];
@@ -264,14 +378,65 @@
     const allSub = [...front, ...back];
 
     for (let i = 0; i < 6; i++) {
-      animateBall(document.getElementById('s' + i), allSub[i], 1800 + i * 180);
+      animateBall(document.getElementById('s' + i), allSub[i], 2000 + i * 180);
     }
 
     setTimeout(() => {
       btn.disabled = false;
-      btn.textContent = 'Draw again';
-    }, 3000);
+      btn.textContent = '— Draw Again —';
+    }, 3200);
   }
+
+  function getNextDraw() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const d = now.getDate();
+
+    // Thai lottery draws on 1st and 16th of every month
+    // Use noon Bangkok time (UTC+7) as the draw cutoff
+    const draw1 = new Date(y, m, 1,  7, 0, 0); // 14:00 BKK = 07:00 UTC
+    const draw16 = new Date(y, m, 16, 7, 0, 0);
+
+    let next;
+    if (now < draw1)       next = draw1;
+    else if (now < draw16) next = draw16;
+    else {
+      // next month's 1st
+      next = new Date(y, m + 1, 1, 7, 0, 0);
+    }
+    return next;
+  }
+
+  function formatDate(date) {
+    return date.toLocaleDateString('en-GB', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok'
+    });
+  }
+
+  function formatCountdown(ms) {
+    if (ms <= 0) return 'Today';
+    const totalSec = Math.floor(ms / 1000);
+    const days    = Math.floor(totalSec / 86400);
+    const hours   = Math.floor((totalSec % 86400) / 3600);
+    const minutes = Math.floor((totalSec % 3600) / 60);
+    const secs    = totalSec % 60;
+    if (days > 0) return `${days}d ${hours}h ${minutes}m`;
+    return `${hours}h ${minutes}m ${secs}s`;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleTimeString('en-GB', { hour12: false });
+
+    const next = getNextDraw();
+    document.getElementById('next-draw').textContent = formatDate(next);
+    document.getElementById('countdown').textContent = formatCountdown(next - now);
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
 </script>
 
 </body>
